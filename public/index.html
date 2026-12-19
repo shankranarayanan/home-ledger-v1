@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0F5B4F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Ledger">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Home Ledger</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <section id="loginView" class="login" hidden>
+    <h1>Home Ledger</h1>
+    <p class="muted">Enter the family PIN to continue.</p>
+    <form id="loginForm" class="panel" autocomplete="off">
+      <label for="pin">Family PIN
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="200" required>
+      </label>
+      <button class="primary" id="loginBtn" type="submit">Open ledger</button>
+      <p class="status" id="loginStatus" role="status"></p>
+    </form>
+    <p class="center-link"><a class="textbtn" href="dashboard.html">Admin dashboard</a></p>
+  </section>
+
+  <section id="appView" hidden>
+    <header class="top">
+      <div class="brand">
+        <h1>Home Ledger</h1>
+        <p>Everything the family spends &amp; earns, across bank accounts &amp; cash.</p>
+      </div>
+      <div class="monthnav" role="group" aria-label="Choose month">
+        <button class="iconbtn" id="prev" type="button" aria-label="Previous month">&#8249;</button>
+        <div class="label" id="monthLabel" aria-live="polite"></div>
+        <button class="iconbtn" id="next" type="button" aria-label="Next month">&#8250;</button>
+        <a class="textbtn" href="dashboard.html">Admin</a>
+        <button class="textbtn" id="logout" type="button">Lock</button>
+      </div>
+    </header>
+
+    <p class="conn" id="conn" role="status" hidden></p>
+
+    <section class="total" aria-label="Month total">
+      <div><div class="k">Net in <span id="kMonth"></span></div><div class="big" id="tTotal">₹0</div></div>
+      <div><div class="k">Fixed Debits</div><div class="sub debit" id="tFixed">₹0</div></div>
+      <div><div class="k">Fixed Credits</div><div class="sub credit" id="tFixedCredits">₹0</div></div>
+      <div><div class="k">Added Debits</div><div class="sub debit" id="tExtra">₹0</div></div>
+      <div><div class="k">Added Credits</div><div class="sub credit" id="tExtraCredits">₹0</div></div>
+    </section>
+
+    <div class="cols">
+      <div>
+        <section class="panel">
+          <h2>Add an expense</h2>
+          <form id="addForm" autocomplete="off">
+            <label for="edate">Date
+              <input id="edate" type="date" required max="">
+            </label>
+            <label for="amount">Amount
+              <div class="prefix"><span>₹</span><input class="amt" id="amount" inputmode="decimal" placeholder="0" required></div>
+            </label>
+            <label for="etype">Type of expense
+              <select id="etype" required>
+                <option value="">Choose expense type</option>
+                <option>Groceries</option>
+                <option>Medicines</option>
+                <option>Electricity bill</option>
+                <option>Water bill</option>
+                <option>Gas cylinder</option>
+                <option>School fees</option>
+                <option>Eating out</option>
+                <option>Travel</option>
+                <option>Shopping</option>
+                <option>Mobile recharge</option>
+                <option>Repairs</option>
+                <option>Gifts</option>
+                <option>House help</option>
+                <option>Salary</option>
+                <option>Freelance income</option>
+                <option>Investment returns</option>
+                <option value="__other__">Other (specify)</option>
+              </select>
+            </label>
+            <label for="etypeCustom" id="etypeCustomWrap" hidden>Specify expense type
+              <input id="etypeCustom" maxlength="60" placeholder="Enter expense type">
+            </label>
+            <label for="etransactionType">Transaction type
+              <select id="etransactionType" required>
+                <option value="debit">Debit (Expense)</option>
+                <option value="credit">Credit (Income)</option>
+              </select>
+            </label>
+            <label for="bank">Debited from / Credited to
+              <select id="bank" required>
+                <option value="">Choose bank or Cash</option>
+                <option>ICICI Bank</option>
+                <option>SBI Bank</option>
+                <option>Indian Bank</option>
+                <option>Indian Overseas Bank</option>
+                <option>Cash</option>
+              </select>
+            </label>
+            <label for="who">Your name
+              <select id="who" required>
+                <option value="">Choose your name</option>
+                <option>Kedharam</option>
+                <option>Usha</option>
+                <option>Raji</option>
+                <option>Shankra</option>
+              </select>
+            </label>
+            <label for="enote">Note (optional)
+              <input id="enote" maxlength="200" placeholder="e.g., Grocery run, salary credit, etc.">
+            </label>
+            <button class="primary" id="save" type="submit">Add to ledger</button>
+            <p class="status" id="status" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>By bank &amp; cash</h2>
+          <div class="banks" id="banks"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel">
+          <div class="sectionhead"><h2>Added this month</h2><span class="muted num" id="extraCount"></span></div>
+          <ul class="list" id="extras"></ul>
+          <div class="empty" id="extrasEmpty" hidden></div>
+        </section>
+
+        <section class="panel">
+          <div class="sectionhead"><h2>Fixed every month</h2><span class="muted num"><span id="fixedSum"></span> debits <span class="credit">+</span><span id="fixedSumCredits"></span> credits</span></div>
+          <ul class="list" id="fixed"></ul>
+          <p class="note">These are counted in every month automatically. Nobody needs to add them.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="app.js"></script>
+<script>
+  // Set max date to today
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    const edate = document.getElementById('edate');
+    if (edate) edate.max = today;
+  });
+</script>
+</body>
+</html>

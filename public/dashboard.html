@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0F5B4F">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Admin Dashboard — Home Ledger</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <section id="adminLoginView" class="login" hidden>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Restricted to admin (<strong>shankranarayanan@gmail.com</strong>).</p>
+    <form id="adminLoginForm" class="panel" autocomplete="off">
+      <label for="adminEmail">Admin email
+        <input id="adminEmail" type="email" autocomplete="email" placeholder="shankranarayanan@gmail.com" required>
+      </label>
+      <label for="adminPassword">Admin password
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" id="adminLoginBtn" type="submit">Open dashboard</button>
+      <p class="status" id="adminLoginStatus" role="status"></p>
+    </form>
+    <p class="center-link"><a class="textbtn" href="index.html">&#8592; Back to Home Ledger</a></p>
+  </section>
+
+  <section id="dashView" hidden>
+    <header class="top">
+      <div class="brand">
+        <h1>Spending Dashboard</h1>
+        <p>Signed in as <span id="adminBadge"></span></p>
+      </div>
+      <div class="monthnav">
+        <select id="periodFilter" class="compact-select" aria-label="Filter period">
+          <option value="all">All months combined</option>
+        </select>
+        <button class="primary" id="genReportBtn" type="button">📊 View Report</button>
+        <button class="secondary" id="genReportCsvBtn" type="button">📥 CSV</button>
+        <a class="textbtn" href="index.html">Ledger</a>
+        <button class="textbtn" id="adminLogout" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <p class="conn" id="dashErr" role="status" hidden></p>
+
+    <section class="total dash-kpis" aria-label="Summary">
+      <div>
+        <div class="k">Latest month total</div>
+        <div class="big" id="kpiLatest">₹0</div>
+        <div class="kpi-sub" id="kpiMom"></div>
+      </div>
+      <div>
+        <div class="k">Monthly avg (variable)</div>
+        <div class="sub" id="kpiAvgVar">₹0</div>
+      </div>
+      <div>
+        <div class="k">Top spend category</div>
+        <div class="sub" id="kpiTopCat">—</div>
+      </div>
+      <div>
+        <div class="k">Net fixed (credits - debits)</div>
+        <div class="sub" id="kpiNetFixed">₹0</div>
+      </div>
+    </section>
+
+    <section class="panel dash-block">
+      <div class="sectionhead">
+        <h2>What can be done to reduce spending</h2>
+        <span class="muted">Live insights from your entries</span>
+      </div>
+      <div class="insights" id="insightsList"></div>
+    </section>
+
+    <section class="panel dash-block">
+      <div class="sectionhead">
+        <h2>Month-on-month expenses</h2>
+        <span class="muted">Fixed + family added</span>
+      </div>
+      <div id="momBars" class="mom-bars"></div>
+      <div class="table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="num">Fixed</th>
+              <th class="num">Added</th>
+              <th class="num">Total</th>
+              <th class="num">MoM Change</th>
+            </tr>
+          </thead>
+          <tbody id="momTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="cols dash-cols">
+      <section class="panel">
+        <div class="sectionhead">
+          <h2>Where money goes (by category)</h2>
+          <span class="muted num" id="catScopeLabel"></span>
+        </div>
+        <div class="banks" id="catBreakdown"></div>
+      </section>
+
+      <div>
+        <section class="panel">
+          <h2>By bank &amp; cash (Net = Credits - Debits)</h2>
+          <div class="banks" id="dashBanks"></div>
+        </section>
+
+        <section class="panel">
+          <h2>By family member (added)</h2>
+          <div class="banks" id="memberBreakdown"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel dash-block">
+      <div class="sectionhead">
+        <h2>Manage fixed monthly bills</h2>
+        <span class="muted">Changes apply automatically to every month. Set type as Credit for income (salary) or Debit for expenses.</span>
+      </div>
+      <div id="recurringEditor" class="rec-editor"></div>
+      <p class="status" id="recStatus" role="status"></p>
+    </section>
+  </section>
+
+</div>
+<script src="dashboard.js"></script>
+</body>
+</html>
