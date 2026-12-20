@@ -1,5 +1,8 @@
 const { neon } = require('@neondatabase/serverless');
 
+const BANKS = ['ICICI Bank', 'SBI Bank', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
+const TRANSACTION_TYPES = ['debit', 'credit'];
+
 let schemaReadyPromise = null;
 
 function getSql() {
@@ -10,14 +13,7 @@ function getSql() {
 }
 
 const DEFAULT_RECURRING = [
-  { expense_type: 'EMI', amount: 76000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 1 },
-  { expense_type: 'Children SIP', amount: 12000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 2 },
-  { expense_type: 'Milk', amount: 3000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 3 },
-  { expense_type: 'Vegetables', amount: 3000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 4 },
-  { expense_type: 'Petrol', amount: 2000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 5 },
-  { expense_type: 'Metro card recharges', amount: 2000.00, type: 'debit', bank: 'ICICI Bank', sort_order: 6 },
-  { expense_type: 'Salary - Shankra', amount: 120000.00, type: 'credit', bank: 'ICICI Bank', sort_order: 10 },
-  { expense_type: 'Salary - Usha', amount: 80000.00, type: 'credit', bank: 'SBI Bank', sort_order: 11 }
+  { expense_type: 'EMI', amount: 80000, type: 'debit', bank: 'ICICI Bank', sort_order: 1 },
 ];
 
 async function ensureSchema() {
@@ -111,4 +107,4 @@ async function ensureSchema() {
   return schemaReadyPromise;
 }
 
-module.exports = { getSql, ensureSchema };
+module.exports = { BANKS, TRANSACTION_TYPES, getSql, ensureSchema };
