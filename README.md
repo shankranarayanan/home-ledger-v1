@@ -141,6 +141,9 @@ The dashboard automatically analyzes your data and shows:
 - Cash usage tips
 - Fixed bill configuration reminders
 
+### Vercel Web Analytics
+Enable **Web Analytics** for the project from the Vercel dashboard. The ledger and admin dashboard load Vercel's browser analytics script from `/_vercel/insights/script.js`; analytics data appears in the project's **Analytics** tab after deployment and visits.
+
 ## Things to know
 
 - The first request after the database has been idle for a while can take a second or two. This is normal on the free plan.
