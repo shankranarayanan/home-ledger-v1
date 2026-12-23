@@ -98,6 +98,14 @@
       </div>
     </section>
 
+    <section class="panel dash-block">
+      <div class="sectionhead">
+        <h2>Expenses by bank and type</h2>
+        <span class="muted">Select a card to view its ledger entries</span>
+      </div>
+      <div id="expenseCards" class="expense-bank-groups"></div>
+    </section>
+
     <div class="cols dash-cols">
       <section class="panel">
         <div class="sectionhead">
@@ -128,6 +136,27 @@
       <div id="recurringEditor" class="rec-editor"></div>
       <p class="status" id="recStatus" role="status"></p>
     </section>
+
+    <dialog id="expenseDialog" class="expense-dialog" aria-labelledby="expenseDialogTitle">
+      <div class="sectionhead">
+        <h2 id="expenseDialogTitle">Expense details</h2>
+        <button class="secondary" id="closeExpenseDialog" type="button">Close</button>
+      </div>
+      <div class="table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Expense</th>
+              <th class="num">Amount</th>
+              <th>Type of payment</th>
+              <th>Paid by</th>
+            </tr>
+          </thead>
+          <tbody id="expenseDialogBody"></tbody>
+        </table>
+      </div>
+    </dialog>
   </section>
 
 </div>

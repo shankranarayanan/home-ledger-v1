@@ -70,6 +70,10 @@
             <label for="etype">Type of expense
               <select id="etype" required>
                 <option value="">Choose expense type</option>
+                <option>Cash withdrawal</option>
+                <option>Provision</option>
+                <option>Milk</option>
+                <option>Vegetable</option>
                 <option>Groceries</option>
                 <option>Medicines</option>
                 <option>Electricity bill</option>
@@ -92,13 +96,13 @@
             <label for="etypeCustom" id="etypeCustomWrap" hidden>Specify expense type
               <input id="etypeCustom" maxlength="60" placeholder="Enter expense type">
             </label>
-            <label for="etransactionType">Transaction type
+            <label for="etransactionType"><span id="transactionTypeLabel">Transaction type</span>
               <select id="etransactionType" required>
                 <option value="debit">Debit (Expense)</option>
                 <option value="credit">Credit (Income)</option>
               </select>
             </label>
-            <label for="bank">Debited from / Credited to
+            <label for="bank"><span id="bankLabel">Debited from / Credited to</span>
               <select id="bank" required>
                 <option value="">Choose bank or Cash</option>
                 <option>ICICI Bank</option>

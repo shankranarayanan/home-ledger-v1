@@ -145,6 +145,21 @@ input.amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .delta-up{color:var(--warn);font-weight:600}
 .delta-down{color:var(--good);font-weight:600}
 
+.expense-bank-groups{display:grid;gap:18px}
+.expense-bank-group{border-top:1px solid var(--line);padding-top:14px}
+.expense-bank-group h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.expense-type-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.expense-type-card{display:grid;gap:5px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:8px;padding:12px;cursor:pointer}
+.expense-type-card:hover{border-color:var(--accent)}
+.expense-type-card strong{overflow-wrap:anywhere}
+.expense-type-card .num{font-size:17px}
+.expense-type-card .muted{font-size:12px}
+.expense-dialog{width:min(900px,calc(100% - 24px));max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px}
+.expense-dialog::backdrop{background:rgba(0,0,0,.55)}
+.expense-dialog .sectionhead{margin-bottom:14px}
+.expense-dialog .sectionhead h2{font-size:18px}
+.expense-dialog td{vertical-align:top}
+
 .rec-editor{display:grid;gap:10px}
 .rec-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr auto;gap:10px;align-items:center}
 

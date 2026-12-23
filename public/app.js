@@ -334,6 +334,32 @@
       $('etypeCustom').required = isOther;
       if (isOther) $('etypeCustom').focus();
       else $('etypeCustom').value = '';
+
+      const isCashWithdrawal = $('etype').value.toLowerCase() === 'cash withdrawal';
+      const bankSelect = $('bank');
+      const selectedBank = bankSelect.value;
+      bankSelect.textContent = '';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = isCashWithdrawal ? 'Choose bank to withdraw from' : 'Choose bank or Cash';
+      bankSelect.appendChild(placeholder);
+
+      for (const bank of BANKS) {
+        if (isCashWithdrawal && bank.name === 'Cash') continue;
+        const option = document.createElement('option');
+        option.value = bank.name;
+        option.textContent = bank.name;
+        bankSelect.appendChild(option);
+      }
+
+      bankSelect.value = BANKS.some((bank) => bank.name === selectedBank)
+        && (!isCashWithdrawal || selectedBank !== 'Cash')
+        ? selectedBank
+        : '';
+      $('bankLabel').textContent = isCashWithdrawal ? 'Withdraw from bank' : 'Debited from / Credited to';
+      $('etransactionType').disabled = isCashWithdrawal;
+      if (isCashWithdrawal) $('etransactionType').value = 'debit';
     });
 
     $('addForm').addEventListener('submit', async (ev) => {
@@ -378,6 +404,7 @@
         $('etypeCustom').value = '';
         $('etypeCustomWrap').hidden = true;
         $('etypeCustom').required = false;
+        $('etype').dispatchEvent(new Event('change'));
         $('bank').value = '';
         $('enote').value = '';
         $('edate').value = localTodayISO();

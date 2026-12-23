@@ -1,4 +1,5 @@
 const { neon } = require('@neondatabase/serverless');
+const { randomUUID } = require('node:crypto');
 
 const BANKS = ['ICICI Bank', 'SBI Bank', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
 const TRANSACTION_TYPES = ['debit', 'credit'];
@@ -42,6 +43,7 @@ async function ensureSchema() {
           bank TEXT NOT NULL,
           added_by TEXT NOT NULL,
           note TEXT,
+          transfer_id UUID,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
@@ -73,6 +75,9 @@ async function ensureSchema() {
       `;
       await sql`
         ALTER TABLE expenses ADD COLUMN IF NOT EXISTS note TEXT
+      `;
+      await sql`
+        ALTER TABLE expenses ADD COLUMN IF NOT EXISTS transfer_id UUID
       `;
       await sql`
         ALTER TABLE recurring ADD COLUMN IF NOT EXISTS type TEXT CHECK (type IN ('debit', 'credit')) DEFAULT 'debit'
@@ -107,4 +112,4 @@ async function ensureSchema() {
   return schemaReadyPromise;
 }
 
-module.exports = { BANKS, TRANSACTION_TYPES, getSql, ensureSchema };
+module.exports = { BANKS, TRANSACTION_TYPES, getSql, ensureSchema, randomUUID };

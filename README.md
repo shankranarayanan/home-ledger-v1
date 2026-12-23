@@ -4,9 +4,11 @@ A family expense website that lives online, so no laptop or phone has to stay sw
 
 Your fixed monthly bills (EMI, Children SIP, milk, vegetables, petrol, metro card, **salary credits**) are counted in every month automatically. Family members add anything else with an amount, a type, transaction type (**Debit/Expense** or **Credit/Income**), the bank it was debited from/credited to, **date picker for previous days**, and an optional note.
 
-## New Features (v2.1)
+## New Features (v2.2)
 
 - ✅ **Credit & Debit support** — Track both income (salary, freelance, investment returns) and expenses
+- ✅ **Cash withdrawals** — Record a withdrawal from a bank as a bank debit and Cash credit; Cash-paid entries stay on the Cash account
+- ✅ **Expense drill-down** — Admin dashboard cards group ledger entries by bank and expense type and open a table with date, amount, payment type, and payer
 - ✅ **Date picker for any past date** — Add expenses for previous days, not just today
 - ✅ **Month-on-month report** — One-click **View Report** (HTML/PDF) and **Download CSV** from Admin Dashboard
 - ✅ **Net position per bank** — See Credits, Debits, and Net balance for each bank/cash
@@ -109,9 +111,9 @@ Each person types their name once in the form. It is remembered on that phone.
 2. Tap **Add an expense**.
 3. Pick a **Date** (defaults to today, but you can choose any past date).
 4. Enter **Amount**.
-5. Choose **Type of expense** (Groceries, Salary, etc. — or "Other" for custom).
+5. Choose **Type of expense** (including Cash withdrawal, Provision, Milk, and Vegetable; or "Other" for custom).
 6. Choose **Transaction type**: **Debit (Expense)** or **Credit (Income)**.
-7. Choose **Bank / Cash**.
+7. Choose **Bank / Cash**. For Cash withdrawal, choose the bank account to withdraw from; the matching amount is automatically credited to Cash.
 8. Choose **Your name**.
 9. Optional **Note**.
 10. Tap **Add to ledger**.
@@ -120,8 +122,9 @@ Each person types their name once in the form. It is remembered on that phone.
 1. Open `/dashboard.html` (link in footer or from ledger header).
 2. Sign in with admin email & password.
 3. Use the **month filter** to pick a specific month or "All months".
-4. Click **📊 View Report** for a beautiful HTML report (printable to PDF).
-5. Click **📥 CSV** to download a spreadsheet with all data.
+4. Select a bank/expense card to see its ledger dates, amounts, payment type, and who added each entry.
+5. Click **📊 View Report** for a beautiful HTML report (printable to PDF).
+6. Click **📥 CSV** to download a spreadsheet with all data.
 
 ### Managing Fixed Bills (Admin)
 - In the Admin Dashboard, scroll to **Manage fixed monthly bills**.

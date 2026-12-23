@@ -389,8 +389,8 @@ module.exports = async (req, res) => {
       sql`
         SELECT
           TO_CHAR(spent_on, 'YYYY-MM') AS month,
-          SUM(amount)::float8 AS variable_total,
-          COUNT(*)::int AS entry_count
+          COALESCE(SUM(amount) FILTER (WHERE transfer_id IS NULL), 0)::float8 AS variable_total,
+          COUNT(*) FILTER (WHERE transfer_id IS NULL)::int AS entry_count
         FROM expenses
         GROUP BY 1
         ORDER BY 1 ASC
@@ -406,7 +406,8 @@ module.exports = async (req, res) => {
               type,
               bank,
               added_by,
-              note
+              note,
+              transfer_id
             FROM expenses
             ORDER BY spent_on DESC, id DESC
           `
@@ -420,7 +421,8 @@ module.exports = async (req, res) => {
               type,
               bank,
               added_by,
-              note
+              note,
+              transfer_id
             FROM expenses
             WHERE TO_CHAR(spent_on, 'YYYY-MM') = ${selectedMonth}
             ORDER BY spent_on DESC, id DESC
@@ -449,6 +451,7 @@ module.exports = async (req, res) => {
 
     const catMap = new Map();
     for (const e of expenses) {
+      if (e.transfer_id) continue;
       const prev = catMap.get(e.expense_type) || { name: e.expense_type, total: 0, count: 0, isFixed: false, type: e.type };
       prev.total += Number(e.amount);
       prev.count += 1;
@@ -486,6 +489,7 @@ module.exports = async (req, res) => {
 
     const memberMap = new Map(MEMBERS.map((m) => [m, { name: m, total: 0, count: 0 }]));
     for (const e of expenses) {
+      if (e.transfer_id) continue;
       const row = memberMap.get(e.added_by) || { name: e.added_by, total: 0, count: 0 };
       row.total += Number(e.amount);
       row.count += 1;

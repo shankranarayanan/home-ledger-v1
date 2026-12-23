@@ -21,6 +21,11 @@
     return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
   }
 
+  function formatDate(isoDate) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
   async function api(url, opts = {}) {
     const res = await fetch(url, {
       credentials: 'same-origin',
@@ -89,6 +94,88 @@
       wrap.appendChild(bar);
       containerEl.appendChild(wrap);
     }
+  }
+
+  function renderExpenseCards(expenses) {
+    const container = $('expenseCards');
+    container.textContent = '';
+
+    const grouped = new Map();
+    for (const bank of BANKS) grouped.set(bank, new Map());
+    for (const expense of expenses) {
+      if (!grouped.has(expense.bank)) grouped.set(expense.bank, new Map());
+      const categories = grouped.get(expense.bank);
+      if (!categories.has(expense.expense_type)) categories.set(expense.expense_type, []);
+      categories.get(expense.expense_type).push(expense);
+    }
+
+    for (const [bank, categories] of grouped) {
+      if (categories.size === 0) continue;
+
+      const group = document.createElement('section');
+      group.className = `expense-bank-group ${BANK_CLASS.get(bank) || ''}`;
+      const heading = document.createElement('h3');
+      heading.textContent = bank;
+      group.appendChild(heading);
+
+      const cards = document.createElement('div');
+      cards.className = 'expense-type-cards';
+      for (const [expenseType, entries] of [...categories].sort(([a], [b]) => a.localeCompare(b))) {
+        const total = entries.reduce((sum, entry) => sum + Number(entry.amount), 0);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'expense-type-card';
+        card.setAttribute('aria-label', `${expenseType}, ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}, ${formatINR(total)}`);
+
+        const title = document.createElement('strong');
+        title.textContent = expenseType;
+        const amount = document.createElement('span');
+        amount.className = 'num';
+        amount.textContent = formatINR(total);
+        const count = document.createElement('span');
+        count.className = 'muted';
+        count.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+
+        card.appendChild(title);
+        card.appendChild(amount);
+        card.appendChild(count);
+        card.addEventListener('click', () => showExpenseDetails(bank, expenseType, entries));
+        cards.appendChild(card);
+      }
+
+      group.appendChild(cards);
+      container.appendChild(group);
+    }
+
+    if (container.childElementCount === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No expenses recorded for this period.';
+      container.appendChild(empty);
+    }
+  }
+
+  function showExpenseDetails(bank, expenseType, entries) {
+    $('expenseDialogTitle').textContent = `${bank} · ${expenseType}`;
+    const body = $('expenseDialogBody');
+    body.textContent = '';
+    for (const entry of entries) {
+      const row = document.createElement('tr');
+      const values = [
+        formatDate(entry.expense_date),
+        entry.expense_type,
+        formatINR(entry.amount),
+        `${entry.bank} · ${entry.type === 'credit' ? 'Credit' : 'Debit'}`,
+        entry.added_by
+      ];
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      body.appendChild(row);
+    }
+    $('expenseDialog').showModal();
   }
 
   function renderDashboard(data) {
@@ -237,6 +324,8 @@
       (c) => (c.isFixed ? ' (Fixed)' : ` · ${c.count}x`),
       null
     );
+
+    renderExpenseCards(data.expenses || []);
 
     // Bank breakdown with credit/debit
     const dashBanksEl = $('dashBanks');
@@ -398,6 +487,7 @@
 
   function initEvents() {
     $('periodFilter').addEventListener('change', loadDashboard);
+    $('closeExpenseDialog').addEventListener('click', () => $('expenseDialog').close());
 
     $('adminLogout').addEventListener('click', async () => {
       await api('/api/auth?scope=admin', { method: 'DELETE' }).catch(() => {});

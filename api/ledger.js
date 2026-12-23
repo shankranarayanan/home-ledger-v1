@@ -1,4 +1,4 @@
-const { getSql, ensureSchema, BANKS, TRANSACTION_TYPES } = require('./_db');
+const { getSql, ensureSchema, BANKS, TRANSACTION_TYPES, randomUUID } = require('./_db');
 const { verifyFamilySession, readJson, sendJson } = require('./_auth');
 
 const ALLOWED_BANKS = new Set(BANKS);
@@ -69,6 +69,7 @@ module.exports = async (req, res) => {
       const expenseDate = String(body.expense_date || '').trim();
       const type = TRANSACTION_TYPES.includes(body.type) ? body.type : 'debit';
       const note = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '';
+      const isCashWithdrawal = expenseType.toLowerCase() === 'cash withdrawal';
 
       if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
         return sendJson(res, 400, { error: 'Enter a valid amount greater than 0.' });
@@ -79,6 +80,9 @@ module.exports = async (req, res) => {
       if (!ALLOWED_BANKS.has(bank)) {
         return sendJson(res, 400, { error: 'Choose a valid bank or Cash.' });
       }
+      if (isCashWithdrawal && (bank === 'Cash' || type !== 'debit')) {
+        return sendJson(res, 400, { error: 'Choose a bank account and Debit for a cash withdrawal.' });
+      }
       if (!ALLOWED_NAMES.has(addedBy)) {
         return sendJson(res, 400, { error: 'Choose your name from the list.' });
       }
@@ -86,21 +90,39 @@ module.exports = async (req, res) => {
         return sendJson(res, 400, { error: 'Choose a valid date.' });
       }
 
-      const inserted = await sql`
-        INSERT INTO expenses (spent_on, expense_type, amount, type, bank, added_by, note)
-        VALUES (${expenseDate}::date, ${expenseType}, ${Math.round(amount * 100) / 100}, ${type}, ${bank}, ${addedBy}, ${note})
-        RETURNING
-          id,
-          TO_CHAR(spent_on, 'YYYY-MM-DD') AS expense_date,
-          expense_type,
-          amount::float8 AS amount,
-          type,
-          bank,
-          added_by,
-          note
-      `;
+      const roundedAmount = Math.round(amount * 100) / 100;
+      const transferId = isCashWithdrawal ? randomUUID() : null;
+      const inserted = isCashWithdrawal
+        ? await sql`
+            INSERT INTO expenses (spent_on, expense_type, amount, type, bank, added_by, note, transfer_id)
+            VALUES
+              (${expenseDate}::date, ${expenseType}, ${roundedAmount}, 'debit', ${bank}, ${addedBy}, ${note}, ${transferId}::uuid),
+              (${expenseDate}::date, ${expenseType}, ${roundedAmount}, 'credit', 'Cash', ${addedBy}, ${note}, ${transferId}::uuid)
+            RETURNING
+              id,
+              TO_CHAR(spent_on, 'YYYY-MM-DD') AS expense_date,
+              expense_type,
+              amount::float8 AS amount,
+              type,
+              bank,
+              added_by,
+              note
+          `
+        : await sql`
+            INSERT INTO expenses (spent_on, expense_type, amount, type, bank, added_by, note)
+            VALUES (${expenseDate}::date, ${expenseType}, ${roundedAmount}, ${type}, ${bank}, ${addedBy}, ${note})
+            RETURNING
+              id,
+              TO_CHAR(spent_on, 'YYYY-MM-DD') AS expense_date,
+              expense_type,
+              amount::float8 AS amount,
+              type,
+              bank,
+              added_by,
+              note
+          `;
 
-      return sendJson(res, 201, { expense: inserted[0] });
+      return sendJson(res, 201, { expense: inserted[0], expenses: inserted });
     }
 
     if (req.method === 'DELETE') {
@@ -110,7 +132,10 @@ module.exports = async (req, res) => {
       }
 
       const deleted = await sql`
-        DELETE FROM expenses WHERE id = ${id} RETURNING id
+        DELETE FROM expenses
+        WHERE id = ${id}
+          OR transfer_id = (SELECT transfer_id FROM expenses WHERE id = ${id})
+        RETURNING id
       `;
       if (deleted.length === 0) {
         return sendJson(res, 404, { error: 'Entry not found.' });
