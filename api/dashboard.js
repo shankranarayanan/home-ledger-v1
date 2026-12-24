@@ -252,9 +252,21 @@ module.exports = async (req, res) => {
       const catMap = new Map();
       for (const e of expenses) {
         if (e.transfer_id) continue;
-        const prev = catMap.get(e.expense_type) || { name: e.expense_type, total: 0, count: 0, isFixed: false, type: e.type };
+        const prev = catMap.get(e.expense_type) || {
+          name: e.expense_type,
+          total: 0,
+          debit: 0,
+          credit: 0,
+          count: 0,
+          debitCount: 0,
+          creditCount: 0,
+          isFixed: false,
+          type: e.type
+        };
         prev.total += Number(e.amount);
+        prev[e.type] += Number(e.amount);
         prev.count += 1;
+        prev[`${e.type}Count`] += 1;
         prev.type = e.type;
         catMap.set(e.expense_type, prev);
       }
@@ -263,7 +275,23 @@ module.exports = async (req, res) => {
         const amt = Number(r.amount) * monthCountForFixed;
         if (amt <= 0) continue;
         const key = `${r.expense_type} (Fixed)`;
-        catMap.set(key, { name: key, total: amt, count: monthCountForFixed, isFixed: true, type: r.type });
+        const prev = catMap.get(key) || {
+          name: key,
+          total: 0,
+          debit: 0,
+          credit: 0,
+          count: 0,
+          debitCount: 0,
+          creditCount: 0,
+          isFixed: true,
+          type: r.type
+        };
+        prev.total += amt;
+        prev[r.type] += amt;
+        prev.count += monthCountForFixed;
+        prev[`${r.type}Count`] += monthCountForFixed;
+        prev.type = r.type;
+        catMap.set(key, prev);
       }
       const categoryRows = Array.from(catMap.values()).sort((a, b) => b.total - a.total);
 

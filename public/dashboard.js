@@ -156,6 +156,168 @@
     }
   }
 
+  function renderCategoryCards(categories) {
+    const container = $('catBreakdown');
+    container.textContent = '';
+    if (categories.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No expenses recorded yet for this period.';
+      container.appendChild(empty);
+      return;
+    }
+
+    for (const category of categories) {
+      const card = document.createElement('article');
+      card.className = 'category-card';
+
+      const title = document.createElement('h3');
+      title.textContent = category.name;
+      card.appendChild(title);
+
+      for (const [type, label] of [['debit', 'Debit · expense'], ['credit', 'Credit · income']]) {
+        const row = document.createElement('div');
+        row.className = `category-total ${type}`;
+        const typeLabel = document.createElement('span');
+        typeLabel.textContent = label;
+        const amount = document.createElement('strong');
+        amount.className = 'num';
+        amount.textContent = formatINR(category[type] || 0);
+        row.appendChild(typeLabel);
+        row.appendChild(amount);
+        card.appendChild(row);
+      }
+
+      container.appendChild(card);
+    }
+  }
+
+  function renderBankCards(bankRows, data) {
+    const container = $('dashBanks');
+    container.textContent = '';
+    if (bankRows.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'No account activity recorded yet.';
+      container.appendChild(empty);
+      return;
+    }
+
+    const maxAmount = Math.max(1, ...bankRows.map((row) => Math.max(row.credit || 0, row.debit || 0)));
+    for (const bank of bankRows) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `account-card ${BANK_CLASS.get(bank.bank) || ''}`;
+      card.setAttribute('aria-label', `${bank.bank}: ${formatINR(bank.credit || 0)} credits and ${formatINR(bank.debit || 0)} debits. Open transaction history.`);
+
+      const heading = document.createElement('span');
+      heading.className = 'account-name';
+      heading.textContent = bank.bank;
+      card.appendChild(heading);
+
+      const netRow = document.createElement('span');
+      netRow.className = 'account-net';
+      const netLabel = document.createElement('span');
+      netLabel.textContent = 'Net (credits − debits)';
+      const net = Number(bank.credit || 0) - Number(bank.debit || 0);
+      const netAmount = document.createElement('strong');
+      netAmount.className = `num ${net >= 0 ? 'positive' : 'negative'}`;
+      netAmount.textContent = `${net >= 0 ? '+' : '−'}${formatINR(Math.abs(net))}`;
+      netRow.appendChild(netLabel);
+      netRow.appendChild(netAmount);
+      card.appendChild(netRow);
+
+      const track = document.createElement('span');
+      track.className = 'account-track';
+      for (const [type, amount] of [['credit', bank.credit || 0], ['debit', bank.debit || 0]]) {
+        const fill = document.createElement('i');
+        fill.className = type;
+        fill.style.width = `${Math.round((amount / maxAmount) * 100)}%`;
+        track.appendChild(fill);
+      }
+      card.appendChild(track);
+
+      const totals = document.createElement('span');
+      totals.className = 'account-totals';
+      const credit = document.createElement('span');
+      credit.className = 'credit';
+      credit.textContent = `${bank.bank === 'Cash' ? 'Cash credits' : 'Credits'}  +${formatINR(bank.credit || 0)}`;
+      const debit = document.createElement('span');
+      debit.className = 'debit';
+      debit.textContent = `${bank.bank === 'Cash' ? 'Cash expenses' : 'Debits'}  −${formatINR(bank.debit || 0)}`;
+      totals.appendChild(credit);
+      totals.appendChild(debit);
+      card.appendChild(totals);
+      card.addEventListener('click', () => showBankHistory(bank.bank, data));
+      container.appendChild(card);
+    }
+  }
+
+  function showBankHistory(bankName, data) {
+    const entries = (data.expenses || [])
+      .filter((entry) => entry.bank === bankName)
+      .map((entry) => ({
+        date: entry.expense_date,
+        sortDate: entry.expense_date,
+        description: entry.expense_type,
+        debit: entry.type === 'debit' ? Number(entry.amount) : 0,
+        credit: entry.type === 'credit' ? Number(entry.amount) : 0,
+        addedBy: entry.added_by,
+        note: entry.note || ''
+      }));
+
+    const months = data.selectedMonth === 'all'
+      ? [...(data.availableMonths || [])].reverse()
+      : [data.selectedMonth];
+    for (const recurring of data.recurring || []) {
+      if (recurring.bank !== bankName || Number(recurring.amount) <= 0) continue;
+      const periods = months.length > 0 ? months : [null];
+      for (const month of periods) {
+        entries.push({
+          date: month ? `${formatMonthLabel(month)} · monthly` : 'Monthly',
+          sortDate: month ? `${month}-01` : '',
+          description: recurring.expense_type,
+          debit: recurring.type === 'debit' ? Number(recurring.amount) : 0,
+          credit: recurring.type === 'credit' ? Number(recurring.amount) : 0,
+          addedBy: 'Fixed bill',
+          note: ''
+        });
+      }
+    }
+
+    entries.sort((a, b) => b.sortDate.localeCompare(a.sortDate));
+    $('bankHistoryTitle').textContent = `${bankName} · transaction history`;
+    const body = $('bankHistoryBody');
+    body.textContent = '';
+    for (const entry of entries) {
+      const row = document.createElement('tr');
+      const values = [
+        entry.date.includes('-') && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? formatDate(entry.date) : entry.date,
+        entry.description,
+        entry.debit ? formatINR(entry.debit) : '—',
+        entry.credit ? formatINR(entry.credit) : '—',
+        entry.addedBy,
+        entry.note || '—'
+      ];
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      body.appendChild(row);
+    }
+    if (entries.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.className = 'muted';
+      cell.textContent = 'No transactions recorded for this account in the selected period.';
+      row.appendChild(cell);
+      body.appendChild(row);
+    }
+    $('bankHistoryDialog').showModal();
+  }
+
   function showExpenseDetails(bank, expenseType, entries) {
     $('expenseDialogTitle').textContent = `${bank} · ${expenseType}`;
     const body = $('expenseDialogBody');
@@ -317,64 +479,12 @@
     }
 
     $('catScopeLabel').textContent = prevSel === 'all' ? 'All months' : formatMonthLabel(prevSel);
-    renderProgressList(
-      $('catBreakdown'),
-      data.categoryRows || [],
-      (c) => c.name,
-      (c) => c.total,
-      (c) => (c.isFixed ? ' (Fixed)' : ` · ${c.count}x`),
-      null
-    );
+    renderCategoryCards(data.categoryRows || []);
 
     renderExpenseCards(data.expenses || []);
 
     // Bank breakdown with credit/debit
-    const dashBanksEl = $('dashBanks');
-    dashBanksEl.textContent = '';
-    if (data.bankRows && data.bankRows.length > 0) {
-      const maxBank = Math.max(1, ...data.bankRows.map(b => Math.max(b.credit || 0, b.debit || 0, b.total || 0)));
-      for (const b of data.bankRows) {
-        const wrap = document.createElement('div');
-        wrap.className = `bank ${BANK_CLASS.get(b.bank) || ''}`;
-
-        const row = document.createElement('div');
-        row.className = 'row';
-
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'name';
-        const dot = document.createElement('i');
-        dot.className = 'dot';
-        nameSpan.appendChild(dot);
-        nameSpan.appendChild(document.createTextNode(b.bank));
-
-        const net = (b.credit || 0) - (b.debit || 0);
-        const amtSpan = document.createElement('span');
-        amtSpan.className = 'num';
-        amtSpan.textContent = `${net >= 0 ? '+' : ''}${formatINR(net)}`;
-        amtSpan.classList.add(net >= 0 ? 'positive' : 'negative');
-
-        row.appendChild(nameSpan);
-        row.appendChild(amtSpan);
-
-        const bar = document.createElement('div');
-        bar.className = 'bar';
-        const fill = document.createElement('i');
-        fill.style.width = `${Math.round((Math.max(b.credit || 0, b.debit || 0) / maxBank) * 100)}%`;
-        bar.appendChild(fill);
-
-        const breakdown = document.createElement('div');
-        breakdown.className = 'bank-breakdown';
-        breakdown.innerHTML = `
-          <span class="credit">+${formatINR(b.credit || 0)}</span>
-          <span class="debit">-${formatINR(b.debit || 0)}</span>
-        `;
-
-        wrap.appendChild(row);
-        wrap.appendChild(bar);
-        wrap.appendChild(breakdown);
-        dashBanksEl.appendChild(wrap);
-      }
-    }
+    renderBankCards(data.bankRows || [], data);
 
     renderProgressList(
       $('memberBreakdown'),
@@ -489,6 +599,7 @@
   function initEvents() {
     $('periodFilter').addEventListener('change', loadDashboard);
     $('closeExpenseDialog').addEventListener('click', () => $('expenseDialog').close());
+    $('closeBankHistory').addEventListener('click', () => $('bankHistoryDialog').close());
 
     $('adminLogout').addEventListener('click', async () => {
       await api('/api/auth?scope=admin', { method: 'DELETE' }).catch(() => {});

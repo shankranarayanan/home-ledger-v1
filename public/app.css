@@ -1,7 +1,8 @@
 :root{
   --bg:#EEF2F0; --surface:#FFFFFF; --ink:#16231F; --muted:#56665F; --line:#D3DDD8; --soft:#E3EBE7;
   --accent:#0F5B4F; --accent-ink:#FFFFFF; --warn:#B42318; --good:#0E7442;
-  --b-icici:#C2410C; --b-sbi:#1D4ED8; --b-sbi-shankra:#0369A1; --b-indian:#0E7490; --b-iob:#7E3AF2; --b-cash:#A16207;
+  --b-icici:#F97316; --b-sbi:#1E3A8A; --b-sbi-shankra:#7DD3FC; --b-indian:#FACC15; --b-iob:#C4B5FD; --b-cash:#A16207;
+  --ink-icici:#9A3412; --ink-sbi:#1E3A8A; --ink-sbi-shankra:#075985; --ink-indian:#713F12; --ink-iob:#5B21B6; --ink-cash:#854D0E;
   --display:ui-sans-serif,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --body:ui-sans-serif,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -11,7 +12,7 @@
   :root{
     --bg:#0E1513; --surface:#161F1C; --ink:#E6EEEA; --muted:#93A59E; --line:#26332F; --soft:#1D2925;
     --accent:#4FC3A8; --accent-ink:#06211B; --warn:#F97066; --good:#4ADE80;
-    --b-icici:#FB923C; --b-sbi:#7AA2FF; --b-sbi-shankra:#38BDF8; --b-indian:#4CC3DE; --b-iob:#B69CFF; --b-cash:#FACC15;
+    --b-icici:#FB923C; --b-sbi:#3B82F6; --b-sbi-shankra:#7DD3FC; --b-indian:#FACC15; --b-iob:#C4B5FD; --b-cash:#FACC15;
     color-scheme:dark;
   }
 }
@@ -87,7 +88,7 @@ input.amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,var(--accent))}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:3px;width:0}
-.c-icici{--c:var(--b-icici)}.c-sbi{--c:var(--b-sbi)}.c-sbi-shankra{--c:var(--b-sbi-shankra)}.c-indian{--c:var(--b-indian)}.c-iob{--c:var(--b-iob)}.c-cash{--c:var(--b-cash)}
+.c-icici{--c:var(--b-icici);--account-ink:var(--ink-icici)}.c-sbi{--c:var(--b-sbi);--account-ink:var(--ink-sbi)}.c-sbi-shankra{--c:var(--b-sbi-shankra);--account-ink:var(--ink-sbi-shankra)}.c-indian{--c:var(--b-indian);--account-ink:var(--ink-indian)}.c-iob{--c:var(--b-iob);--account-ink:var(--ink-iob)}.c-cash{--c:var(--b-cash);--account-ink:var(--ink-cash)}
 
 /* Bank breakdown for credit/debit */
 .bank-breakdown{
@@ -159,6 +160,26 @@ input.amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .expense-dialog .sectionhead{margin-bottom:14px}
 .expense-dialog .sectionhead h2{font-size:18px}
 .expense-dialog td{vertical-align:top}
+
+.category-card{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.category-card h3{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.category-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px}
+.category-total strong{font-size:13px}
+.category-total.debit{color:var(--warn)}
+.category-total.credit{color:var(--good)}
+.account-card{display:grid;width:100%;gap:9px;padding:13px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c,var(--accent));border-radius:8px;cursor:pointer}
+.account-card:hover{border-color:var(--account-ink,var(--accent))}
+.account-card:focus-visible{outline:2px solid var(--account-ink,var(--accent));outline-offset:2px}
+.account-name{font-weight:700;color:var(--account-ink,var(--ink));display:flex;align-items:center;gap:8px}
+.account-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+.account-net,.account-totals{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+.account-net{color:var(--muted)}
+.account-totals{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.account-totals .credit,.account-totals .debit{font-weight:600}
+.account-track{display:flex;height:6px;gap:2px;border-radius:3px;background:var(--soft);overflow:hidden}
+.account-track i{display:block;height:100%;min-width:0}
+.account-track .credit{background:var(--good)}
+.account-track .debit{background:var(--warn)}
 
 .rec-editor{display:grid;gap:10px}
 .rec-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr auto;gap:10px;align-items:center}
