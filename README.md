@@ -166,16 +166,15 @@ Enable **Web Analytics** for the project from the Vercel dashboard. The ledger a
 | Expense Type | Amount | Type | Bank | Sort |
 |---|---:|---|---|---:|
 | EMI | ₹76,000 | Debit | ICICI Bank | 1 |
-| Children SIP | ₹12,000 | Debit | ICICI Bank | 2 |
-| Milk | ₹3,000 | Debit | ICICI Bank | 3 |
-| Vegetables | ₹3,000 | Debit | ICICI Bank | 4 |
-| Petrol | ₹2,000 | Debit | ICICI Bank | 5 |
-| Metro card recharges | ₹2,000 | Debit | ICICI Bank | 6 |
-| Salary - Shankra | ₹1,20,000 | Credit | ICICI Bank | 10 |
-| Salary - Usha | ₹80,000 | Credit | SBI Bank | 11 |
+| SIP | ₹12,000 | Debit | ICICI Bank | 2 |
+| Groceries | ₹13,000 | Debit | ICICI Bank | 3 |
+| Petrol | ₹2,000 | Debit | ICICI Bank | 4 |
+| Metro card recharges | ₹2,000 | Debit | ICICI Bank | 5 |
+| Salary | ₹1,20,000 | Credit | ICICI Bank | 6 |
+| Salary | ₹80,000 | Credit | SBI Bank | 7 |
 
 Edit these in the Admin Dashboard or Neon SQL editor as needed.
 
 ---
 
-**Built for the Shankra family — private, simple, and shared.**
+**Built for the every household family — private, simple, and shared.**
