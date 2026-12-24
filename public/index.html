@@ -71,6 +71,7 @@
               <select id="etype" required>
                 <option value="">Choose expense type</option>
                 <option>Cash withdrawal</option>
+                <option>Bank transfer</option>
                 <option>Provision</option>
                 <option>Milk</option>
                 <option>Vegetable</option>
@@ -107,9 +108,15 @@
                 <option value="">Choose bank or Cash</option>
                 <option>ICICI Bank</option>
                 <option>SBI Bank</option>
+                <option>SBI Bank (Shankra)</option>
                 <option>Indian Bank</option>
                 <option>Indian Overseas Bank</option>
                 <option>Cash</option>
+              </select>
+            </label>
+            <label for="destinationBank" id="destinationBankWrap" hidden><span>Transfer to bank</span>
+              <select id="destinationBank">
+                <option value="">Choose destination bank</option>
               </select>
             </label>
             <label for="who">Your name

@@ -1,7 +1,7 @@
 const { neon } = require('@neondatabase/serverless');
 const { randomUUID } = require('node:crypto');
 
-const BANKS = ['ICICI Bank', 'SBI Bank', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
+const BANKS = ['ICICI Bank', 'SBI Bank', 'SBI Bank (Shankra)', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
 const TRANSACTION_TYPES = ['debit', 'credit'];
 
 let schemaReadyPromise = null;
@@ -82,6 +82,29 @@ async function ensureSchema() {
       await sql`
         ALTER TABLE recurring ADD COLUMN IF NOT EXISTS type TEXT CHECK (type IN ('debit', 'credit')) DEFAULT 'debit'
       `;
+
+      const bankConstraints = await sql`
+        SELECT conname, pg_get_constraintdef(oid) AS definition
+        FROM pg_constraint
+        WHERE conrelid IN ('expenses'::regclass, 'recurring'::regclass)
+          AND conname IN ('expenses_bank_check', 'recurring_bank_check')
+      `;
+      for (const constraint of bankConstraints) {
+        if (constraint.definition.includes('SBI Bank (Shankra)')) continue;
+        if (constraint.conname === 'expenses_bank_check') {
+          await sql`ALTER TABLE expenses DROP CONSTRAINT expenses_bank_check`;
+          await sql`
+            ALTER TABLE expenses ADD CONSTRAINT expenses_bank_check
+            CHECK (bank IN ('ICICI Bank', 'SBI Bank', 'SBI Bank (Shankra)', 'Indian Bank', 'Indian Overseas Bank', 'Cash'))
+          `;
+        } else if (constraint.conname === 'recurring_bank_check') {
+          await sql`ALTER TABLE recurring DROP CONSTRAINT recurring_bank_check`;
+          await sql`
+            ALTER TABLE recurring ADD CONSTRAINT recurring_bank_check
+            CHECK (bank IN ('ICICI Bank', 'SBI Bank', 'SBI Bank (Shankra)', 'Indian Bank', 'Indian Overseas Bank', 'Cash'))
+          `;
+        }
+      }
 
       const seeded = await sql`
         SELECT value FROM app_meta WHERE key = 'recurring_seeded'

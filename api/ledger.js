@@ -65,11 +65,14 @@ module.exports = async (req, res) => {
       const amount = Number(body.amount);
       const expenseType = String(body.expense_type || '').trim().slice(0, 60);
       const bank = String(body.bank || '').trim();
+      const destinationBank = String(body.destination_bank || '').trim();
       const addedBy = String(body.added_by || '').trim();
       const expenseDate = String(body.expense_date || '').trim();
       const type = TRANSACTION_TYPES.includes(body.type) ? body.type : 'debit';
       const note = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '';
       const isCashWithdrawal = expenseType.toLowerCase() === 'cash withdrawal';
+      const isBankTransfer = expenseType.toLowerCase() === 'bank transfer';
+      const isAccountTransfer = isCashWithdrawal || isBankTransfer;
 
       if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
         return sendJson(res, 400, { error: 'Enter a valid amount greater than 0.' });
@@ -83,6 +86,13 @@ module.exports = async (req, res) => {
       if (isCashWithdrawal && (bank === 'Cash' || type !== 'debit')) {
         return sendJson(res, 400, { error: 'Choose a bank account and Debit for a cash withdrawal.' });
       }
+      if (isBankTransfer && (bank === 'Cash' || type !== 'debit')) {
+        return sendJson(res, 400, { error: 'Choose a bank account and Debit for a bank transfer.' });
+      }
+      if (isBankTransfer
+        && (!ALLOWED_BANKS.has(destinationBank) || destinationBank === 'Cash' || destinationBank === bank)) {
+        return sendJson(res, 400, { error: 'Choose a different destination bank for the transfer.' });
+      }
       if (!ALLOWED_NAMES.has(addedBy)) {
         return sendJson(res, 400, { error: 'Choose your name from the list.' });
       }
@@ -91,13 +101,13 @@ module.exports = async (req, res) => {
       }
 
       const roundedAmount = Math.round(amount * 100) / 100;
-      const transferId = isCashWithdrawal ? randomUUID() : null;
-      const inserted = isCashWithdrawal
+      const transferId = isAccountTransfer ? randomUUID() : null;
+      const inserted = isAccountTransfer
         ? await sql`
             INSERT INTO expenses (spent_on, expense_type, amount, type, bank, added_by, note, transfer_id)
             VALUES
               (${expenseDate}::date, ${expenseType}, ${roundedAmount}, 'debit', ${bank}, ${addedBy}, ${note}, ${transferId}::uuid),
-              (${expenseDate}::date, ${expenseType}, ${roundedAmount}, 'credit', 'Cash', ${addedBy}, ${note}, ${transferId}::uuid)
+              (${expenseDate}::date, ${expenseType}, ${roundedAmount}, 'credit', ${isCashWithdrawal ? 'Cash' : destinationBank}, ${addedBy}, ${note}, ${transferId}::uuid)
             RETURNING
               id,
               TO_CHAR(spent_on, 'YYYY-MM-DD') AS expense_date,

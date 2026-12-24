@@ -4,6 +4,7 @@
   const BANKS = [
     { name: 'ICICI Bank', cls: 'c-icici' },
     { name: 'SBI Bank', cls: 'c-sbi' },
+    { name: 'SBI Bank (Shankra)', cls: 'c-sbi-shankra' },
     { name: 'Indian Bank', cls: 'c-indian' },
     { name: 'Indian Overseas Bank', cls: 'c-iob' },
     { name: 'Cash', cls: 'c-cash' }
@@ -328,6 +329,34 @@
       if ($('who').value) localStorage.setItem('hl_who', $('who').value);
     });
 
+    function refreshDestinationBanks() {
+      const destinationSelect = $('destinationBank');
+      const selectedDestination = destinationSelect.value;
+      const isBankTransfer = $('etype').value.toLowerCase() === 'bank transfer';
+      destinationSelect.textContent = '';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Choose destination bank';
+      destinationSelect.appendChild(placeholder);
+
+      if (isBankTransfer) {
+        for (const bank of BANKS) {
+          if (bank.name === 'Cash' || bank.name === $('bank').value) continue;
+          const option = document.createElement('option');
+          option.value = bank.name;
+          option.textContent = bank.name;
+          destinationSelect.appendChild(option);
+        }
+      }
+
+      destinationSelect.value = BANKS.some((bank) => bank.name === selectedDestination)
+        && selectedDestination !== 'Cash'
+        && selectedDestination !== $('bank').value
+        ? selectedDestination
+        : '';
+    }
+
     $('etype').addEventListener('change', () => {
       const isOther = $('etype').value === '__other__';
       $('etypeCustomWrap').hidden = !isOther;
@@ -336,17 +365,23 @@
       else $('etypeCustom').value = '';
 
       const isCashWithdrawal = $('etype').value.toLowerCase() === 'cash withdrawal';
+      const isBankTransfer = $('etype').value.toLowerCase() === 'bank transfer';
+      const isAccountTransfer = isCashWithdrawal || isBankTransfer;
       const bankSelect = $('bank');
       const selectedBank = bankSelect.value;
       bankSelect.textContent = '';
 
       const placeholder = document.createElement('option');
       placeholder.value = '';
-      placeholder.textContent = isCashWithdrawal ? 'Choose bank to withdraw from' : 'Choose bank or Cash';
+      placeholder.textContent = isCashWithdrawal
+        ? 'Choose bank to withdraw from'
+        : isBankTransfer
+          ? 'Choose source bank'
+          : 'Choose bank or Cash';
       bankSelect.appendChild(placeholder);
 
       for (const bank of BANKS) {
-        if (isCashWithdrawal && bank.name === 'Cash') continue;
+        if (isAccountTransfer && bank.name === 'Cash') continue;
         const option = document.createElement('option');
         option.value = bank.name;
         option.textContent = bank.name;
@@ -354,13 +389,21 @@
       }
 
       bankSelect.value = BANKS.some((bank) => bank.name === selectedBank)
-        && (!isCashWithdrawal || selectedBank !== 'Cash')
+        && (!isAccountTransfer || selectedBank !== 'Cash')
         ? selectedBank
         : '';
-      $('bankLabel').textContent = isCashWithdrawal ? 'Withdraw from bank' : 'Debited from / Credited to';
-      $('etransactionType').disabled = isCashWithdrawal;
-      if (isCashWithdrawal) $('etransactionType').value = 'debit';
+      $('bankLabel').textContent = isCashWithdrawal
+        ? 'Withdraw from bank'
+        : isBankTransfer
+          ? 'Transfer from bank'
+          : 'Debited from / Credited to';
+      $('destinationBankWrap').hidden = !isBankTransfer;
+      $('destinationBank').required = isBankTransfer;
+      $('etransactionType').disabled = isAccountTransfer;
+      if (isAccountTransfer) $('etransactionType').value = 'debit';
+      refreshDestinationBanks();
     });
+    $('bank').addEventListener('change', refreshDestinationBanks);
 
     $('addForm').addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -373,11 +416,13 @@
       const etypeVal = $('etype').value;
       const expenseType = etypeVal === '__other__' ? $('etypeCustom').value.trim() : etypeVal;
       const bank = $('bank').value;
+      const destinationBank = $('destinationBank').value;
       const who = $('who').value;
       const type = $('etransactionType').value;
       const note = $('enote').value.trim();
 
-      if (!expenseDate || !Number.isFinite(amount) || amount <= 0 || !expenseType || !bank || !who) {
+      if (!expenseDate || !Number.isFinite(amount) || amount <= 0 || !expenseType || !bank
+        || (etypeVal.toLowerCase() === 'bank transfer' && !destinationBank) || !who) {
         status.className = 'status err';
         status.textContent = 'Please complete all fields with a valid amount.';
         return;
@@ -392,6 +437,7 @@
             amount,
             expense_type: expenseType,
             bank,
+            destination_bank: destinationBank,
             added_by: who,
             type,
             note

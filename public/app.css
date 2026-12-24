@@ -1,7 +1,7 @@
 :root{
   --bg:#EEF2F0; --surface:#FFFFFF; --ink:#16231F; --muted:#56665F; --line:#D3DDD8; --soft:#E3EBE7;
   --accent:#0F5B4F; --accent-ink:#FFFFFF; --warn:#B42318; --good:#0E7442;
-  --b-icici:#C2410C; --b-sbi:#1D4ED8; --b-indian:#0E7490; --b-iob:#7E3AF2; --b-cash:#A16207;
+  --b-icici:#C2410C; --b-sbi:#1D4ED8; --b-sbi-shankra:#0369A1; --b-indian:#0E7490; --b-iob:#7E3AF2; --b-cash:#A16207;
   --display:ui-sans-serif,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --body:ui-sans-serif,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -11,7 +11,7 @@
   :root{
     --bg:#0E1513; --surface:#161F1C; --ink:#E6EEEA; --muted:#93A59E; --line:#26332F; --soft:#1D2925;
     --accent:#4FC3A8; --accent-ink:#06211B; --warn:#F97066; --good:#4ADE80;
-    --b-icici:#FB923C; --b-sbi:#7AA2FF; --b-indian:#4CC3DE; --b-iob:#B69CFF; --b-cash:#FACC15;
+    --b-icici:#FB923C; --b-sbi:#7AA2FF; --b-sbi-shankra:#38BDF8; --b-indian:#4CC3DE; --b-iob:#B69CFF; --b-cash:#FACC15;
     color-scheme:dark;
   }
 }
@@ -87,7 +87,7 @@ input.amt{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,var(--accent))}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:3px;width:0}
-.c-icici{--c:var(--b-icici)}.c-sbi{--c:var(--b-sbi)}.c-indian{--c:var(--b-indian)}.c-iob{--c:var(--b-iob)}.c-cash{--c:var(--b-cash)}
+.c-icici{--c:var(--b-icici)}.c-sbi{--c:var(--b-sbi)}.c-sbi-shankra{--c:var(--b-sbi-shankra)}.c-indian{--c:var(--b-indian)}.c-iob{--c:var(--b-iob)}.c-cash{--c:var(--b-cash)}
 
 /* Bank breakdown for credit/debit */
 .bank-breakdown{

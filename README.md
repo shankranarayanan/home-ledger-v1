@@ -8,6 +8,7 @@ Your fixed monthly bills (EMI, Children SIP, milk, vegetables, petrol, metro car
 
 - ✅ **Credit & Debit support** — Track both income (salary, freelance, investment returns) and expenses
 - ✅ **Cash withdrawals** — Record a withdrawal from a bank as a bank debit and Cash credit; Cash-paid entries stay on the Cash account
+- ✅ **Bank transfers** — Record a transfer between two different bank accounts as a source debit and destination credit
 - ✅ **Expense drill-down** — Admin dashboard cards group ledger entries by bank and expense type and open a table with date, amount, payment type, and payer
 - ✅ **Date picker for any past date** — Add expenses for previous days, not just today
 - ✅ **Month-on-month report** — One-click **View Report** (HTML/PDF) and **Download CSV** from Admin Dashboard
@@ -111,9 +112,9 @@ Each person types their name once in the form. It is remembered on that phone.
 2. Tap **Add an expense**.
 3. Pick a **Date** (defaults to today, but you can choose any past date).
 4. Enter **Amount**.
-5. Choose **Type of expense** (including Cash withdrawal, Provision, Milk, and Vegetable; or "Other" for custom).
+5. Choose **Type of expense** (including Cash withdrawal, Bank transfer, Provision, Milk, and Vegetable; or "Other" for custom).
 6. Choose **Transaction type**: **Debit (Expense)** or **Credit (Income)**.
-7. Choose **Bank / Cash**. For Cash withdrawal, choose the bank account to withdraw from; the matching amount is automatically credited to Cash.
+7. Choose **Bank / Cash**. For Cash withdrawal, choose the source bank and the amount is credited to Cash. For Bank transfer, choose the source and a different destination bank; the amount is credited to the destination.
 8. Choose **Your name**.
 9. Optional **Note**.
 10. Tap **Add to ledger**.

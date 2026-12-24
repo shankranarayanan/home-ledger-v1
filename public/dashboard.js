@@ -1,10 +1,11 @@
 (() => {
   'use strict';
 
-  const BANKS = ['ICICI Bank', 'SBI Bank', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
+  const BANKS = ['ICICI Bank', 'SBI Bank', 'SBI Bank (Shankra)', 'Indian Bank', 'Indian Overseas Bank', 'Cash'];
   const BANK_CLASS = new Map([
     ['ICICI Bank', 'c-icici'],
     ['SBI Bank', 'c-sbi'],
+    ['SBI Bank (Shankra)', 'c-sbi-shankra'],
     ['Indian Bank', 'c-indian'],
     ['Indian Overseas Bank', 'c-iob'],
     ['Cash', 'c-cash']
