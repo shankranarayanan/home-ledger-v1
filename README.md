@@ -80,7 +80,7 @@ Vercel now adds a `DATABASE_URL` setting to your project by itself. You don't co
 
    If you would rather not use the one Claude created (it appeared in your chat with Claude), replace its value with a new random one. This is optional, because it is only one part of the signing key and the PIN is the other part.
 
-4. **Optional — Admin access:** Add `ADMIN_EMAIL` (default: `shankranarayanan@gmail.com`) and `ADMIN_PASSWORD` for the Admin Dashboard (reports, fixed bills management, insights).
+4. **Optional — Admin access:** Add `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the Admin Dashboard (reports, fixed bills management, insights).
 5. Keep all environments ticked and save.
 
 ## Step 5: Publish it for real
